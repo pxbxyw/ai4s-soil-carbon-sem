@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从团聚体到矿物结合态碳 · AI4S week-03 报告</title>
+<style>
+  :root {
+    --bg: #f5f6f4;
+    --panel: #ffffff;
+    --text: #1c2530;
+    --muted: #5b6875;
+    --line: #dfe4e0;
+    --accent: #2f6f5e;
+    --accent-soft: #e6f0ec;
+    --amber: #a8641a;
+    --amber-soft: #f7ede0;
+    --red: #a63d3d;
+    --red-soft: #f6e4e4;
+    --code-bg: #eef1ee;
+    --shadow: 0 1px 2px rgba(20, 40, 30, .06), 0 8px 24px rgba(20, 40, 30, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12171b;
+      --panel: #1a2127;
+      --text: #e5ebf1;
+      --muted: #9ba8b6;
+      --line: #2b353e;
+      --accent: #6fbfa5;
+      --accent-soft: #1d2f2a;
+      --amber: #d9a05a;
+      --amber-soft: #2e2619;
+      --red: #e08585;
+      --red-soft: #31201f;
+      --code-bg: #10161a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75; font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  a:hover { border-bottom-color: currentColor; }
+  code { background: var(--code-bg); padding: .12em .4em; border-radius: 4px; font-size: .9em;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+    font-size: 13px; line-height: 1.6; }
+  pre code { background: none; padding: 0; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+  header.hero { padding: 54px 0 26px; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.25; margin: 12px 0 14px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); font-size: 17px; max-width: 800px; margin: 0 0 18px; }
+  .byline { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .byline strong { color: var(--text); font-weight: 600; }
+
+  nav.toc { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 4px 18px; flex-wrap: wrap; padding: 10px 22px; font-size: 13.5px; }
+  nav.toc a { color: var(--muted); border: none; }
+  nav.toc a:hover { color: var(--accent); }
+
+  section { padding: 34px 0 6px; }
+  h2 { font-size: 24px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 .num { color: var(--accent); font-weight: 700; margin-right: 10px; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 17px; margin: 26px 0 8px; }
+  p { margin: 10px 0; }
+  .sub { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .panel + .panel { margin-top: 16px; }
+  .grid { display: grid; gap: 14px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 820px) { .g4, .g3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .g4, .g3, .g2 { grid-template-columns: 1fr; } }
+
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat .k { font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+  .stat .v { font-size: 25px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .stat .n { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .stat.hl { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: linear-gradient(180deg, var(--accent-soft), var(--panel) 70%); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0 6px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; letter-spacing: .02em;
+    padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; }
+  .tablewrap { overflow-x: auto; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .badge.ok { background: var(--accent-soft); color: var(--accent); }
+  .badge.warn { background: var(--amber-soft); color: var(--amber); }
+  .badge.bad { background: var(--red-soft); color: var(--red); }
+  .badge.muted { background: var(--code-bg); color: var(--muted); }
+  .sig { font-weight: 700; }
+  .sig0 { color: var(--accent); }
+  .sig1 { color: var(--amber); }
+  .sig2 { color: var(--muted); }
+  .small { font-size: 13px; color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 12px 0; }
+  .findings { margin: 8px 0 0; padding-left: 20px; }
+  .findings li { margin: 7px 0; }
+  .chart { width: 100%; height: auto; display: block; margin: 6px 0 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin: 4px 0 8px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .caption { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+  .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .chip { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; background: var(--code-bg); }
+  .chip b { font-size: 15px; }
+  ul.tight { margin: 8px 0; padding-left: 20px; }
+  ul.tight li { margin: 6px 0; }
+  footer { margin-top: 46px; border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+  .linkrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .btn { display: inline-block; border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+    padding: 6px 12px; font-size: 13.5px; color: var(--text); border-bottom-width: 1px; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">《人工智能应用》week-03 · AI4S 工作流项目</div>
+    <h1>从团聚体到矿物结合态碳：欧洲 7 个长期定位试验的分段结构方程再分析</h1>
+    <p class="lede">
+      自建 <code>piecewise-sem-ecology</code> SKILL（v2.1），并用它重新分析 Panagea et al. (2022) 公开的
+      91 个小区表土数据，检验「外源有机物料 / 减耕 → 团聚体稳定性（MWD）→ 矿物结合态碳（MAOM-C）→ 表土有机碳（SOC）」
+      这条机制链。结论：<strong>管理措施确实提高了团聚体稳定性，但表土有机碳的差异几乎全部由 MAOM-C 承载，
+      团聚体稳定性没有独立的增碳通路。</strong>
+    </p>
+    <div class="byline">
+      <span><strong>庞贤波</strong> · 2026303120534</span>
+      <span>课程：人工智能应用（D2RS-2026autumn）</span>
+      <span>分析环境：R 4.6.2 · piecewiseSEM 2.3.2</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="wrap">
+    <a href="#summary">核心结论</a>
+    <a href="#question">问题与机制图</a>
+    <a href="#data">数据</a>
+    <a href="#skill">SKILL 优化</a>
+    <a href="#models">竞争模型</a>
+    <a href="#results">主模型结果</a>
+    <a href="#mediation">效应分解</a>
+    <a href="#robustness">稳健性与诊断</a>
+    <a href="#discussion">讨论与局限</a>
+    <a href="#repro">复现</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 0. SUMMARY ============ -->
+<section id="summary">
+  <h2><span class="num">01</span>核心结论</h2>
+  <p class="sub">n = 91 个小区 · 7 个长期定位试验（BE_1、CZ_1、HU_1、HU_2、IT_1、IT_2、UK_1）· 0–15 cm 表土</p>
+  <div class="grid g4" id="statcards"></div>
+  <div class="panel" style="margin-top:16px">
+    <ul class="findings">
+      <li><strong>管理 → 团聚体：两个管理维度都有效。</strong>外源有机物料提高 MWD（标准化路径 0.277，P = 0.001），
+        减耕/免耕提高 MWD（0.300，P &lt; 0.001）。修正编码后，这一结果与原文分试验 ANOVA 的结论一致。</li>
+      <li><strong>管理 → MAOM-C：外源有机物料显著，减耕只是边缘。</strong>有机物料 → MAOM-C 路径 0.203（P = 0.025）；
+        减耕 → MAOM-C 路径 0.161（P = 0.080）。</li>
+      <li><strong>MAOM-C → SOC 是唯一稳健的直接通路。</strong>标准化路径 0.851（P &lt; 0.001），SOC 方程 R² = 0.71。</li>
+      <li><strong>团聚体稳定性没有独立的增碳通路。</strong>模型中 MWD 与 MAOM-C（d-分离 P = 0.155）、
+        MWD 与 SOC（P = 0.053 边缘）的残余关联都不显著；「把大团聚体做多」本身并不带来更多 SOC。</li>
+      <li><strong>模型拟合的诚实表述：</strong>主模型 C 的 Fisher's C = 13.47（df = 8，P = 0.097），属于<strong>边缘通过</strong>；
+        更简约的模型 B（去掉 MWD 方程）拟合更好（C = 3.85，P = 0.427），两者对核心结论一致。</li>
+      <li><strong>工作流本身也有可交付的发现：</strong>数据审计抓到处理标签尾随空格导致 <code>tillage</code> 编码静默失效
+        （效应 P 从 0.0007 变成 0.475），这条已被写回 SKILL 的 G0 关卡与排错清单。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 1. QUESTION ============ -->
+<section id="question">
+  <h2><span class="num">02</span>问题、假设与因果图</h2>
+  <p>
+    农业管理（有机物料投入、减少耕作扰动）通常被认为能先改善土壤团聚体稳定性，而团聚体又被认为通过物理保护
+    把碳「锁」在土壤里。但这条链条里的每一步是否真的成立，需要用能同时处理多个响应变量的路径模型来检验。
+    原文（Panagea et al., 2022）只做了单因素 ANOVA + 均值比较，没有做结构方程；本文用分段结构方程
+    （piecewiseSEM）在同一份公开数据上补上这一检验。
+  </p>
+  <div class="panel">
+    <svg id="dag" class="chart" viewBox="0 0 680 300" role="img" aria-label="主模型因果图与路径系数"></svg>
+    <p class="caption">
+      实线 = 主模型 C 保留的路径；线上数字为标准化路径系数（*** P&lt;0.001，** P&lt;0.01，* P&lt;0.05，† P&lt;0.10）。
+      虚线 = 假设存在但被 d-分离检验否定/未支持的路径，标注其 d-分离 P 值。`exp`（7 个试验点）作为固定效应进入每条方程，图中省略。
+    </p>
+  </div>
+
+  <h3>拟合前写下的假设表（H1–H6）</h3>
+  <div class="tablewrap panel">
+    <table>
+      <thead><tr><th>#</th><th>路径</th><th>预期符号</th><th>依据</th><th>结果</th></tr></thead>
+      <tbody id="hypotheses"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 2. DATA ============ -->
+<section id="data">
+  <h2><span class="num">03</span>数据：为什么选这一份</h2>
+  <p>
+    数据来自 Zenodo <a href="https://doi.org/10.5281/zenodo.7126484" target="_blank" rel="noopener">10.5281/zenodo.7126484</a>
+    （CC BY 4.0，原样保存在 <code>data/all_data_perplot.csv</code>）。选择它的理由：真实长期定位试验设计、5 国 7 点 91 小区、
+    变量覆盖「管理—团聚体—碳组分—总碳」整条链条，且有配套论文可逐项对照。
+  </p>
+  <div class="grid g3" id="datastats" style="margin-bottom:16px"></div>
+
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">试验点均值</h3>
+      <p class="caption" style="margin-bottom:4px">MWD 为砂粒校正平均重量直径（µm）；MAOM-C 为粉黏粒组分碳浓度（g C kg⁻¹ 组分）；SOC 为表土总有机碳（g C kg⁻¹ 土）。</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>试验点</th><th class="num">n</th><th class="num">MWD</th><th class="num">MAOM-C</th><th class="num">SOC</th></tr></thead>
+          <tbody id="exptable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">数据审计抓到的坑</h3>
+      <ul class="tight small">
+        <li><strong>尾随空格：</strong><code>"Minimum "</code>、<code>"Zero "</code>、<code>"Shallow disk "</code>、<code>"Conventional "</code>
+          带空格。不 <code>trimws()</code> 时 CZ_1、HU_2 的减耕处理全部匹配失败，<code>tillage</code> 只剩 UK_1 的 6 个小区有变异。</li>
+        <li><strong>恒等式：</strong>MWD 是粒级质量分数的加权和（与 <code>LM_per_cor</code> r = 0.98），不能建 MWD → 粒级% 的路径。</li>
+        <li><strong>闭合组分：</strong>四个粒级质量分数之和恒为 100%，不能同时进同一个方程。</li>
+        <li><strong>重复列：</strong><code>gPOM_*</code> 与 <code>gC_*</code> 若干列数值完全相同；<code>totalC</code> 与组分加权和也不严格闭合。</li>
+        <li><strong>右偏：</strong><code>totalC</code> 9.2–155 g C kg⁻¹（中位 19.9，偏度 2.41），IT_1 的泥炭主区是主要来源 → 取 log。</li>
+        <li><strong>只有 7 个试验点：</strong>随机效应不稳（<code>lmer</code> 报 negative Chi-squared），改为 <code>exp</code> 固定效应。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:4px">MAOM-C 与 SOC 的关系（log–log，n = 91）</h3>
+    <div class="legend" id="scatterlegend"></div>
+    <svg id="scatter" class="chart" viewBox="0 0 680 380" role="img" aria-label="MAOM-C 与 SOC 散点图"></svg>
+    <p class="caption">
+      横轴为粉黏粒组分碳浓度（MAOM-C），纵轴为表土总有机碳（SOC），双对数坐标；颜色区分 7 个试验点。
+      悬停圆点可看该小区的 MAOM、SOC、MWD 与编码后的 <code>organic</code>/<code>tillage</code>。
+      两变量在 log 尺度上高度线性（标准化路径 0.851），但不同试验点的截距差异明显——这正是把试验点作为固定效应吸收的原因。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 3. SKILL ============ -->
+<section id="skill">
+  <h2><span class="num">04</span>SKILL 优化：从课堂版 v1 到 v2.1</h2>
+  <p>
+    课堂用 Codex 搭的 <code>piecewise-sem-ecology</code> 已有正确的骨架（先图后拟合、不按 P 值加路径、注意恒等式）。
+    本次把它整理成可复用的仓库内技能包，并补上三条来自实测的硬规则。
+  </p>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">v1 → v2</h3>
+      <ul class="tight small">
+        <li>「何时用 / 何时不用」与五个前置关卡 G0–G4，拟合前必须产出可检查的中间物；</li>
+        <li>恒等式与闭合数据从案例附录提升到主文件（本次实测证明这是最容易翻车的地方）；</li>
+        <li>竞争模型必须事先指定，并写明 AIC 可比条件（同数据、同响应方程集合、同 AIC 类型）；</li>
+        <li>补充 <code>summary(psem)</code> 的实用坑：系数列含 <code>"-"</code> 需转数值、<code>Cstat</code> 是 list、<code>lmer</code> 层级少时报负卡方；</li>
+        <li>交付物清单与报告最小内容，直接对应课程评分维度。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">v2 → v2.1（本次实测写回）</h3>
+      <ul class="tight small">
+        <li><strong>G0 新增「分类标签清洗」：</strong>读入后必须 <code>trimws()</code>，并打印 <code>table(experiment, treatment)</code>
+          与 <code>table(experiment, 编码后变量)</code> 交叉核对。本次就是靠交叉表发现 <code>tillage</code> 只有 1 个试验点有变异。</li>
+        <li><strong>残差诊断要报变换前后：</strong>不能写「取 log 后已正态」。本例 SOC 方程取 log 后峰度从 8.3 降到 3.6，
+          但 Shapiro 仍 P ≈ 5×10⁻⁸ → 以 bootstrap 交叉核对并列为局限。</li>
+        <li><strong>敏感性分析三项：</strong>剔除高杠杆试验点（S1）、随机截距 vs 固定效应（S2）、管理变量编码替代口径（S3）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:4px">这次编码 bug 的代价：同一份数据，两种 <code>tillage</code> 编码</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>处理标签</th><th>未清洗（v1 结果，已作废）</th><th>已清洗（修正结果）</th></tr></thead>
+        <tbody>
+          <tr><td><code>tillage</code> 有变异的试验点</td><td>仅 UK_1（6 个小区）</td><td>CZ_1、HU_2、UK_1（共 30 个小区）</td></tr>
+          <tr><td>减耕/免耕 → MWD</td><td>β = 0.065，P = 0.475（不显著）</td><td class="sig sig0">β = 0.300，P = 0.0007</td></tr>
+          <tr><td>减耕/免耕 → MAOM-C</td><td>β = 0.060，P = 0.518</td><td>β = 0.161，P = 0.080</td></tr>
+          <tr><td>与原文关系</td><td>「与原文矛盾，需解释」</td><td>一致：减耕/免耕提高 MWD</td></tr>
+          <tr><td>主模型 Fisher's C</td><td>10.81（P = 0.213）</td><td>13.47（P = 0.097）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      教训：分类标签的静默失败不会报错，<code>table()</code> 目视也看不出来（多余空格不显眼），但足以改写结论。
+      这也是 v1 技能缺的那道 G0 关卡。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 4. MODELS ============ -->
+<section id="models">
+  <h2><span class="num">05</span>四个预先指定的竞争模型</h2>
+  <p>
+    所有模型都用同一数据、同一组变换（<code>log</code> 后 <code>scale</code>）和同一组固定效应；响应变量标准化后，
+    路径系数即标准化系数。判定标准：d-分离无失败（P &gt; 0.05）且 Fisher's C 的 P &gt; 0.05。
+  </p>
+  <div class="tablewrap panel">
+    <table>
+      <thead>
+        <tr><th>模型</th><th>结构</th><th class="num">方程数</th><th class="num">Fisher's C</th><th class="num">df</th>
+        <th class="num">P</th><th class="num">d-分离失败</th><th class="num">R²(SOC)</th><th class="num">AIC</th><th>判定</th></tr>
+      </thead>
+      <tbody id="modeltable"></tbody>
+    </table>
+    <p class="note" id="aicnote"></p>
+  </div>
+</section>
+
+<!-- ============ 5. RESULTS ============ -->
+<section id="results">
+  <h2><span class="num">06</span>主模型 C：路径系数与拟合</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">路径系数（n = 91）</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>路径</th><th class="num">标准化 β</th><th class="num">原始估计</th><th class="num">SE</th><th class="num">P</th><th></th></tr></thead>
+          <tbody id="coeftable"></tbody>
+        </table>
+      </div>
+      <p class="caption" style="margin-top:8px">由于响应变量与核心预测变量都已做 z 标准化，表中的原始估计与标准化 β 相等；SE、df 来自对应的 lm 方程（n = 91，含 7 水平试验点固定效应）。</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">标准化路径系数与 95% 置信区间</h3>
+      <svg id="coefplot" class="chart" viewBox="0 0 680 300" role="img" aria-label="路径系数森林图"></svg>
+      <p class="caption">点 = 系数估计；横线 = 估计 ± 1.99 × SE（自由度按残差 df）；虚线为 0。颜色区分显著性：<span class="sig0">P&lt;0.05</span>、<span class="sig1">0.05≤P&lt;0.10</span>、<span class="sig2">不显著</span>。</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="panel">
+      <h3 style="margin-top:4px">d-分离检验（模型 C 的全部独立性声明）</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>独立性声明</th><th class="num">df</th><th class="num">Crit.</th><th class="num">P</th><th>结论</th></tr></thead>
+          <tbody id="dseptable"></tbody>
+        </table>
+      </div>
+      <p class="caption" style="margin-top:8px">4 条声明全部 P &gt; 0.05：没有证据表明存在被遗漏的直接路径。最接近边界的是 <code>SOC ~ MWD</code>（P = 0.0525）。</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">解释力 R²</h3>
+      <div id="r2bars"></div>
+      <p class="caption" style="margin-top:12px">
+        MWD 与 MAOM-C 的方程包含 <code>organic</code>、<code>tillage</code> 和 7 水平试验点固定效应；SOC 方程包含 MAOM-C 与试验点固定效应。
+        R² 中相当一部分由试验点固定效应贡献（样点基线差异大），因此不能把 R² 全部归功于管理路径。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. MEDIATION ============ -->
+<section id="mediation">
+  <h2><span class="num">07</span>效应分解：间接效应有多大</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">分层 bootstrap 分布（B = 2000）</h3>
+      <svg id="bothist" class="chart" viewBox="0 0 680 310" role="img" aria-label="间接效应 bootstrap 分布直方图"></svg>
+      <p class="caption">
+        按试验点分层、在每个试验点内有放回抽小区（保持每点小区数不变），重拟合 MAOM-C 与 SOC 两条方程，
+        取系数乘积 <code>a×b</code>。竖线：实线 = 点估计，虚线 = 2.5% / 97.5% 分位数。
+      </p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">分解结果</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>效应</th><th class="num">点估计</th><th class="num">95% 区间</th><th class="num">双侧 P</th></tr></thead>
+          <tbody id="boottable"></tbody>
+        </table>
+      </div>
+      <ul class="tight small" style="margin-top:10px">
+        <li><code>a</code> = 外源有机物料 → MAOM-C；<code>b</code> = MAOM-C → SOC；<code>a×b</code> = 经 MAOM-C 的间接效应。</li>
+        <li>间接效应 0.238，区间下限刚过 0（0.009），P = 0.043：证据是<strong>存在但不算强</strong>。</li>
+        <li>bootstrap 对 <code>tillage → MAOM-C</code> 给出偏窄的区间（[0.199, 0.347]），与模型 P = 0.080 不一致
+          （处理在试验点内近似均衡，重抽样下系数变化小；而模型 SE 基于跨全部小区的同方差残差假设）。
+          因此减耕 → MAOM-C 的推断以模型 P 值为准，只表述为「方向为正、证据边缘」。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. ROBUSTNESS ============ -->
+<section id="robustness">
+  <h2><span class="num">08</span>稳健性与诊断：哪些结论会变</h2>
+  <div class="tablewrap panel">
+    <table>
+      <thead>
+        <tr><th>情景</th><th class="num">Fisher's C</th><th class="num">P</th><th class="num">d-分离失败</th>
+        <th class="num">a: organic→MAOM</th><th class="num">b: MAOM→SOC</th><th class="num">R²(SOC)</th><th>说明</th></tr>
+      </thead>
+      <tbody id="senstable"></tbody>
+    </table>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="panel">
+      <h3 style="margin-top:4px">残差正态性：变换前后都要报</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>方程</th><th class="num">Shapiro W</th><th class="num">P</th><th>判断</th></tr></thead>
+          <tbody id="shaptable"></tbody>
+        </table>
+      </div>
+      <p class="caption" style="margin-top:8px" id="shapnote"></p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">怎么读这些数字</h3>
+      <ul class="tight small">
+        <li><strong>核心路径对剔除极点稳健：</strong>去掉 IT_1（n = 73）后 a 从 0.277 降到 0.138、间接效应从 0.238 降到 0.113，
+          但方向不变、区间仍不含 0（[0.008, 0.243]）。</li>
+        <li><strong>随机截距与固定效应一致：</strong>a = 0.276、b = 0.829（S2 仅作系数核对，因 7 组随机效应不稳）。</li>
+        <li><strong>编码口径敏感的是「团聚体—SOC 残余关联」：</strong>把 IT_2 残茬还田计为 organic = 1 后（S3），
+          核心路径几乎不变，但 <code>SOC ~ MWD</code> 的 d-分离被拒绝（P = 0.041），模型整体也更差（P = 0.057）。
+          所以不能宣称「团聚体与 SOC 完全独立」，只能说在主编码下没有检出独立通路。</li>
+        <li><strong>残差非正态是硬伤但不改写方向：</strong>MAOM-C 与 SOC 方程仍偏离正态（尤其 SOC，W = 0.853），
+          因此 P 值只作参考，结论依托「系数大小 + bootstrap 区间 + 三种敏感性同向」。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. DISCUSSION ============ -->
+<section id="discussion">
+  <h2><span class="num">09</span>与原文对照、机制解释与局限</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">和 Panagea et al. (2022) 的关系</h3>
+      <ul class="tight small">
+        <li><strong>一致处：</strong>修正编码后减耕/免耕提高 MWD，与原文分试验 ANOVA 结论一致；外源有机物料提高各碳组分与 SOC。</li>
+        <li><strong>补充处：</strong>原文没有做路径分析；本文显示 SOC 的差异几乎全部经 MAOM-C 通道（β = 0.851），
+          与原文「总 SOC 不取决于大团聚体数量，而取决于 POM/MAOM 的质量」的判断相容。</li>
+        <li><strong>差异处：</strong>原文按试验分别检验、未控制试验点基线；合并模型控制样点后，减耕 → MAOM-C 只剩边缘证据（P = 0.080），
+          说明该效应对试验点条件依赖较强，不能外推为普遍规律。</li>
+        <li><strong>不做的事：</strong>没有因为某条路径不显著就删路径或改图，所有模型在拟合前已指定；修正的只是编码 bug，并且保留了修正前的数字作对照。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">机制解释</h3>
+      <p class="small">
+        外源有机物料（堆肥、粪肥、秸秆）直接向土壤输入碳，其中一部分与粉黏粒结合形成 MAOM-C，从而抬高总 SOC；
+        同时有机物料和减少扰动都能促进大团聚体形成，提高 MWD。但大团聚体本身寿命短、对碳的物理保护有限：
+        在本数据里，MWD 高的样点如果 MAOM-C 不高，SOC 并不高。换言之，
+        <strong>「把大团聚体做多」不是固碳的充分条件；能否把碳转入矿物结合态才是。</strong>
+        这对管理上的含义是：评价措施要看 MAOM-C 与碳投入的质量/持续性，而不是只看团聚体稳定性指标。
+      </p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3 style="margin-top:4px">局限（必须写明的部分）</h3>
+    <ul class="tight small">
+      <li><strong>观测设计：</strong>数据来自长期试验的现时采样，SEM 只能说明「数据与机制相容」，不能确立因果；试验点间管理历史、气候、土壤类型不同，可能同时影响中介与响应。</li>
+      <li><strong>样本与设计不平衡：</strong>n = 91，<code>tillage</code> 只在 3 个试验点内有变异（其中 UK_1 只有 6 个小区），
+        <code>organic</code> 的梯度在 3 个试验点（BE_1、HU_1、IT_1）；跨点平均效应受这些点主导。</li>
+      <li><strong>模型拟合只是边缘：</strong>主模型 C 的 Fisher's C P = 0.097；SOC ~ MWD 的 d-分离 P = 0.053 且对编码口径敏感（S3 中 P = 0.041）。</li>
+      <li><strong>残差非正态：</strong>取 log 后 SOC 方程 Shapiro P = 4.75×10⁻⁸（原尺度 3.95×10⁻¹²），峰度改善但偏度仍在（1.15）；P 值与区间应保守解读。</li>
+      <li><strong>只分析了团聚体与碳组分，未纳入容重、微生物、矿物学变量：</strong><code>BD_norm</code> 与 SOC 相关，可能是中介或混杂，留作后续。</li>
+      <li><strong>没有做跨试验点的多组比较（multigroup）：</strong>7 个点、每点 6–18 个小区，分组拟合的自由度不够，只能以固定效应吸收基线差异。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 9. REPRO ============ -->
+<section id="repro">
+  <h2><span class="num">10</span>复现与仓库</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="margin-top:4px">一键复现</h3>
+      <pre><code># 依赖：R &gt;= 4.2；piecewiseSEM, lme4, car, ggplot2, jsonlite
+install.packages(c("piecewiseSEM", "lme4", "car", "ggplot2", "jsonlite"))
+
+# 在仓库根目录运行（约 1 分钟）
+Rscript analysis/run_analysis.R      # 生成 output/results.json、CSV 与静态图
+node analysis/build_site_data.mjs    # 由 output/ 生成 docs/assets/data.js</code></pre>
+      <p class="caption">本页即 <code>docs/index.html</code> + <code>docs/assets/data.js</code>，无外部 CDN 依赖；所有数字均来自 <code>output/results.json</code>。</p>
+      <div class="linkrow">
+        <a class="btn" id="repoLink" href="https://github.com/pxbxyw/ai4s-soil-carbon-sem" target="_blank" rel="noopener">仓库 pxbxyw/ai4s-soil-carbon-sem</a>
+        <a class="btn" href="https://github.com/pxbxyw/ai4s-soil-carbon-sem/blob/main/skills/piecewise-sem-ecology/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+        <a class="btn" href="https://github.com/pxbxyw/ai4s-soil-carbon-sem/blob/main/WORKFLOW_LOG.md" target="_blank" rel="noopener">WORKFLOW_LOG.md</a>
+        <a class="btn" href="https://doi.org/10.5281/zenodo.7126484" target="_blank" rel="noopener">数据 Zenodo</a>
+        <a class="btn" href="https://doi.org/10.5194/soil-8-621-2022" target="_blank" rel="noopener">原文 SOIL 8:621–644</a>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:4px">仓库结构</h3>
+      <pre><code>skills/piecewise-sem-ecology/   # 自建 SKILL（v2.1）
+  SKILL.md                      #   何时用 / G0–G4 / 10 步 / 常见坑
+  references/workflow.md        #   排错顺序 + 报告数字模板
+  references/soil-carbon-example.md  # 本案例的完整实测记录
+data/
+  all_data_perplot.csv          # 原始数据（Zenodo 原样）
+  CODEBOOK.md / README.md       # 变量字典、编码表、数据质量提示
+analysis/run_analysis.R         # 读数据 → 编码 → 拟合 → 诊断 → 导出
+analysis/build_site_data.mjs    # results.json → docs/assets/data.js
+output/                         # results.json + 11 个 CSV + figures/
+docs/                           # 本报告（GitHub Pages）
+WORKFLOW_LOG.md                 # 提示词、决策、被否决的尝试
+LICENSE                         # MIT（代码与文档）</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      课程作业 · 《人工智能应用》week-03-ai4s-project · 作者：庞贤波（2026303120534）·
+      数据：Panagea et al. (2022), Zenodo 10.5281/zenodo.7126484（CC BY 4.0）·
+      代码与文档：MIT License · 报告生成于 2026-12-18。
+    </p>
+    <p class="small" style="margin-top:6px">
+      引用：Panagea, I. S., Apostolakis, A., Berti, A., et al. (2022). Impact of agricultural management on soil aggregates and
+      associated organic carbon fractions: analysis of long-term experiments in Europe. <em>SOIL</em>, 8(2), 621–644.
+      https://doi.org/10.5194/soil-8-621-2022 · Lefcheck, J. S. (2016). piecewiseSEM. <em>Methods in Ecology and Evolution</em>, 7(5), 573–579.
+    </p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const R = window.REPORT;
+  if (!R) { document.body.insertAdjacentHTML("afterbegin", "<p style='padding:20px'>未找到 assets/data.js</p>"); return; }
+
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(+x)) ? "—" : (+x).toFixed(d);
+  const pfmt = (p) => {
+    if (p === null || p === undefined) return "—";
+    if (p < 0.001) return "< 0.001";
+    return (+p).toFixed(3);
+  };
+  const pct = (p) => (p === null || p === undefined) ? "—" : (p < 0.001 ? "<0.001" : (+p).toFixed(3));
+  const star = (p) => p < 0.001 ? "***" : p < 0.01 ? "**" : p < 0.05 ? "*" : p < 0.10 ? "†" : "";
+  const sigClass = (p) => p < 0.05 ? "sig0" : p < 0.10 ? "sig1" : "sig2";
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const RLAB = { l_MWD: "团聚体稳定性 MWD", l_MAOM: "矿物结合态碳 MAOM-C", l_SOC: "表土有机碳 SOC" };
+  const PLAB = { organic: "外源有机物料", tillage: "减耕 / 免耕", l_MAOM: "MAOM-C", organic3: "外源有机物料*" };
+  const EXPCOL = { BE_1: "#2f6f5e", CZ_1: "#b5651d", HU_1: "#4a6fa5", HU_2: "#8a5a9e", IT_1: "#a63d3d", IT_2: "#6e8b3d", UK_1: "#c2a83e" };
+  const coefOf = (resp, pred) => {
+    const c = R.primary.coefs.find((x) => x.Response === resp && x.Predictor === pred);
+    return c || null;
+  };
+
+  /* ---------- 1. stat cards ---------- */
+  function renderCards() {
+    const ind = R.bootstrap.ind_organic;
+    const cMWD = coefOf("l_MWD", "tillage");
+    const cOrgMWD = coefOf("l_MWD", "organic");
+    const cOrgMAOM = coefOf("l_MAOM", "organic");
+    const cSOC = coefOf("l_SOC", "l_MAOM");
+    const p = R.primary;
+    const chosen = [
+      { k: "MAOM-C → SOC 标准化路径", v: fmt(cSOC["Std.Estimate"], 3), n: `P ${pfmt(cSOC["P.Value"])} · SOC 方程 R² = ${fmt(p.r2.find(r => r.Response === "l_SOC")["R.squared"])}`, hl: true },
+      { k: "间接效应 organic → MAOM → SOC", v: fmt(ind.est, 3), n: `95% 区间 [${fmt(ind.lo, 3)}, ${fmt(ind.hi, 3)}] · P = ${fmt(ind.p, 3)}`, hl: true },
+      { k: "管理 → MWD（有机物料 / 减耕）", v: `${fmt(cOrgMWD["Std.Estimate"], 2)} / ${fmt(cMWD["Std.Estimate"], 2)}`, n: `P = ${pfmt(cOrgMWD["P.Value"])} / ${pfmt(cMWD["P.Value"])}` },
+      { k: "主模型 Fisher's C（df = 8）", v: fmt(p.fisherC, 2), n: `P = ${fmt(p.p, 3)}（边缘通过）· 4 条 d-分离全部通过` }
+    ];
+    $("statcards").innerHTML = chosen.map((c) => `
+      <div class="stat${c.hl ? " hl" : ""}">
+        <div class="k">${c.k}</div>
+        <div class="v">${c.v}</div>
+        <div class="n">${c.n}</div>
+      </div>`).join("");
+  }
+
+  /* ---------- 2. hypotheses table ---------- */
+  function renderHypotheses() {
+    const rows = [
+      ["H1", "organic → MWD", "+", "有机物料促进团聚体形成（原文 §4）", "l_MWD", "organic", "支持"],
+      ["H2", "tillage → MWD", "+", "减耕/免耕减少大团聚体破坏", "l_MWD", "tillage", "支持"],
+      ["H3", "organic → MAOM-C", "+", "成熟有机物料提高粉黏粒组分碳", "l_MAOM", "organic", "支持"],
+      ["H4", "tillage → MAOM-C", "+", "少耕保护闭蓄碳", "l_MAOM", "tillage", "边缘"],
+      ["H5", "MAOM-C → SOC", "+", "矿物结合是 SOC 的主要稳定形态", "l_SOC", "l_MAOM", "支持"],
+      ["H6", "MWD → MAOM-C / SOC", "+", "团聚体物理保护通路", null, null, "不支持"]
+    ];
+    $("hypotheses").innerHTML = rows.map((r) => {
+      let coefTxt = "—", badge = "";
+      if (r[4]) {
+        const c = coefOf(r[4], r[5]);
+        coefTxt = `β = ${fmt(c["Std.Estimate"], 3)}，P = ${pfmt(c["P.Value"])}`;
+        badge = c["P.Value"] < 0.05 ? `<span class="badge ok">支持</span>` : `<span class="badge warn">边缘</span>`;
+      } else {
+        const p1 = R.primary.dsep.find(d => /l_MAOM ~ l_MWD/.test(d.claim)).p;
+        const p2 = R.primary.dsep.find(d => /l_SOC ~ l_MWD/.test(d.claim)).p;
+        coefTxt = `d-分离 P = ${fmt(p1, 3)} / ${fmt(p2, 3)}`;
+        badge = `<span class="badge muted">不支持</span>`;
+      }
+      return `<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="num">${r[2]}</td><td>${r[3]}</td>
+        <td>${badge} <span class="small">${coefTxt}</span></td></tr>`;
+    }).join("");
+  }
+
+  /* ---------- 3. DAG ---------- */
+  function renderDAG() {
+    const svg = $("dag");
+    const W = 680, H = 300;
+    const text = css("--text"), muted = css("--muted"), line = css("--line"),
+      accent = css("--accent"), amber = css("--amber"), panel = css("--panel"), bg = css("--bg");
+    const nodes = {
+      organic: { x: 82, y: 66, w: 132, h: 50, title: "外源有机物料", sub: "organic (0 / 1 / 2)" },
+      tillage: { x: 82, y: 230, w: 132, h: 50, title: "减耕 / 免耕", sub: "tillage (0 / 1 / 2)" },
+      MWD: { x: 356, y: 66, w: 140, h: 50, title: "团聚体稳定性", sub: "MWD" },
+      MAOM: { x: 356, y: 226, w: 140, h: 50, title: "矿物结合态碳", sub: "MAOM-C" },
+      SOC: { x: 588, y: 146, w: 140, h: 50, title: "表土有机碳", sub: "SOC" }
+    };
+    const c = (r, p) => coefOf(r, p);
+    const edges = [
+      { from: "organic", to: "MWD", coef: c("l_MWD", "organic"), path: "M148 58 L286 58", lx: 217, ly: 47 },
+      { from: "tillage", to: "MWD", coef: c("l_MWD", "tillage"), path: "M148 221 Q 228 140 286 78", lx: 244, ly: 128 },
+      { from: "organic", to: "MAOM", coef: c("l_MAOM", "organic"), path: "M148 79 Q 226 172 286 216", lx: 168, ly: 178 },
+      { from: "tillage", to: "MAOM", coef: c("l_MAOM", "tillage"), path: "M148 238 L286 238", lx: 217, ly: 256 },
+      { from: "MAOM", to: "SOC", coef: c("l_SOC", "l_MAOM"), path: "M426 222 Q 488 196 518 168", lx: 490, ly: 214 }
+    ];
+    const dash = [
+      { from: "MWD", to: "MAOM", p: R.primary.dsep.find(d => /l_MAOM ~ l_MWD/.test(d.claim)).p, path: "M356 84 Q 330 140 356 200", lx: 306, ly: 150 },
+      { from: "MWD", to: "SOC", p: R.primary.dsep.find(d => /l_SOC ~ l_MWD/.test(d.claim)).p, path: "M426 74 Q 512 92 548 124", lx: 520, ly: 84 }
+    ];
+    let s = `<defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="${accent}"/></marker>
+      <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="${muted}"/></marker>
+    </defs>`;
+    s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${panel}"/>`;
+    // dashed tested-absent paths
+    dash.forEach((e) => {
+      s += `<path d="${e.path}" fill="none" stroke="${muted}" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrg)" opacity=".8"/>`;
+      s += `<text x="${e.lx}" y="${e.ly}" font-size="12.5" fill="${muted}" text-anchor="middle" paint-order="stroke" stroke="${panel}" stroke-width="4">P = ${fmt(e.p, 3)}</text>`;
+    });
+    // solid paths
+    edges.forEach((e) => {
+      const p = e.coef["P.Value"];
+      const col = p < 0.05 ? accent : p < 0.10 ? amber : muted;
+      const wid = p < 0.01 ? 3.2 : p < 0.05 ? 2.6 : p < 0.10 ? 2.1 : 1.5;
+      s += `<path d="${e.path}" fill="none" stroke="${col}" stroke-width="${wid}" marker-end="url(#arr)" opacity="${p < 0.10 ? 1 : .55}"/>`;
+      const lab = `β = ${fmt(e.coef["Std.Estimate"], 3)}${star(p)}`;
+      s += `<text x="${e.lx}" y="${e.ly}" font-size="12.5" font-weight="600" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="${panel}" stroke-width="4">${lab}</text>`;
+    });
+    // nodes
+    Object.values(nodes).forEach((n) => {
+      s += `<g>
+        <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="10" fill="${bg}" stroke="${line}" stroke-width="1.4"/>
+        <text x="${n.x}" y="${n.y - 4}" font-size="14.5" font-weight="600" fill="${text}" text-anchor="middle">${n.title}</text>
+        <text x="${n.x}" y="${n.y + 15}" font-size="12" fill="${muted}" text-anchor="middle">${n.sub}</text>
+      </g>`;
+    });
+    s += `<text x="16" y="292" font-size="12" fill="${muted}">实线：主模型 C 保留路径（粗细 ~ 显著性；颜色：绿 = P&lt;0.05，橙 = P&lt;0.10，灰 = 不显著）</text>`;
+    svg.innerHTML = s;
+  }
+
+  /* ---------- 4. data stats & experiment table ---------- */
+  function renderData() {
+    const m = R.meta;
+    $("datastats").innerHTML = [
+      { k: "小区数", v: m.n_plots, n: "0–15 cm 表土，无缺失值" },
+      { k: "长期试验点", v: m.n_experiments, n: "BE_1 · CZ_1 · HU_1 · HU_2 · IT_1 · IT_2 · UK_1" },
+      { k: "SOC 中位数", v: fmt(m.soc_median, 1), n: `范围 ${fmt(m.soc_range[0], 1)}–${fmt(m.soc_range[1], 1)} g C kg⁻¹` }
+    ].map((c) => `<div class="stat"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="n">${c.n}</div></div>`).join("");
+
+    const rows = R.exp_means.map((r) => `<tr>
+      <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${EXPCOL[r.experiment] || "#888"};margin-right:6px"></span>${r.experiment}</td>
+      <td class="num">${r.n}</td><td class="num">${fmt(r.MWD, 0)}</td>
+      <td class="num">${fmt(r.MAOM_C, 1)}</td><td class="num">${fmt(r.SOC, 1)}</td></tr>`).join("");
+    $("exptable").innerHTML = rows;
+  }
+
+  /* ---------- 5. scatter ---------- */
+  function renderScatter() {
+    const svg = $("scatter");
+    const W = 680, H = 380, m = { l: 58, r: 18, t: 16, b: 46 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const xmin = 5, xmax = 45, ymin = 9, ymax = 180;
+    const x = (v) => m.l + (Math.log10(v) - Math.log10(xmin)) / (Math.log10(xmax) - Math.log10(xmin)) * iw;
+    const y = (v) => m.t + ih - (Math.log10(v) - Math.log10(ymin)) / (Math.log10(ymax) - Math.log10(ymin)) * ih;
+    const text = css("--text"), muted = css("--muted"), line = css("--line"), panel = css("--panel");
+    let s = "";
+    // grid
+    const xt = [5, 10, 20, 40], yt = [10, 20, 40, 80, 160];
+    yt.forEach((v) => {
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" stroke-width="1"/>`;
+      s += `<text x="${m.l - 8}" y="${y(v) + 4}" font-size="11.5" fill="${muted}" text-anchor="end">${v}</text>`;
+    });
+    xt.forEach((v) => {
+      s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${m.t + ih}" stroke="${line}" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`;
+      s += `<text x="${x(v)}" y="${m.t + ih + 18}" font-size="11.5" fill="${muted}" text-anchor="middle">${v}</text>`;
+    });
+    s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="none" stroke="${line}" stroke-width="1.2"/>`;
+    // points
+    R.scatter.forEach((d) => {
+      const col = EXPCOL[d.e] || "#888";
+      const ttl = `${d.e} · MAOM-C ${d.m} g C kg⁻¹ · SOC ${d.s} g C kg⁻¹ · MWD ${d.w} µm · organic=${d.o} · tillage=${d.t}`;
+      s += `<circle cx="${x(d.m).toFixed(1)}" cy="${y(d.s).toFixed(1)}" r="4" fill="${col}" fill-opacity=".72" stroke="${panel}" stroke-width=".8"><title>${ttl}</title></circle>`;
+    });
+    s += `<text x="${m.l + iw / 2}" y="${H - 8}" font-size="12.5" fill="${muted}" text-anchor="middle">MAOM-C（g C kg⁻¹ 组分，对数轴）</text>`;
+    s += `<text transform="translate(15 ${m.t + ih / 2}) rotate(-90)" font-size="12.5" fill="${muted}" text-anchor="middle">SOC（g C kg⁻¹ 土，对数轴）</text>`;
+    svg.innerHTML = s;
+
+    const counts = {};
+    R.scatter.forEach((d) => { counts[d.e] = (counts[d.e] || 0) + 1; });
+    $("scatterlegend").innerHTML = Object.keys(EXPCOL).filter((k) => counts[k]).map((k) =>
+      `<span><i style="background:${EXPCOL[k]}"></i>${k}（n = ${counts[k]}）</span>`).join("");
+  }
+
+  /* ---------- 6. model table ---------- */
+  function renderModels() {
+    const structure = {
+      mA: "MWD → 闭蓄微团聚体碳 → SOC（团聚体物理保护通路）",
+      mB: "MAOM-C → SOC（仅矿物结合通路，无 MWD 方程）",
+      mC: "管理 → MWD；管理 → MAOM-C；MAOM-C → SOC（双通路，主模型）",
+      mD: "C + 闭蓄微团聚体碳（MWD → mM-C → SOC）"
+    };
+    const verdict = (m) => {
+      if (m.id === "mA") return `<span class="badge bad">拒绝</span>`;
+      if (m.id === "mB") return `<span class="badge ok">通过 · 最简约</span>`;
+      if (m.id === "mC") return `<span class="badge warn">边缘通过 · 主模型</span>`;
+      return `<span class="badge ok">通过 · 更复杂</span>`;
+    };
+    $("modeltable").innerHTML = R.models.map((m) => `
+      <tr${m.id === "mC" ? ' style="background:var(--accent-soft)"' : ""}>
+        <td><strong>${m.id.replace("m", "")}</strong></td>
+        <td>${structure[m.id] || m.label}</td>
+        <td class="num">${m.eqs}</td>
+        <td class="num"><strong>${fmt(m.fisherC, 2)}</strong></td>
+        <td class="num">${m.df}</td>
+        <td class="num ${m.p_fisher < 0.05 ? "sig sig2" : ""}">${fmt(m.p_fisher, 3)}</td>
+        <td class="num">${m.dsep_fail}</td>
+        <td class="num">${fmt(m.r2_soc, 2)}</td>
+        <td class="num">${fmt(m.aic, 1)}</td>
+        <td>${verdict(m)}</td>
+      </tr>`).join("");
+
+    $("aicnote").innerHTML = `AIC 只在<strong>同一组响应方程</strong>下可比：A 与 C 都含 MWD、MAOM-C、SOC 三条方程，C 的 AIC 比 A 低 44.8，说明双通路结构明显优于单团聚体通路；
+      B 少一条 MWD 方程、D 多一条闭蓄微团聚体碳方程，它们的 AIC 不能与 C 直接比较，只能结合 Fisher's C（B 更好、D 略好）、理论与简约性判断。
+      主模型 C 的 Fisher's C P = 0.097 属于边缘，报告不做「模型被证实」的表述。`;
+  }
+
+  /* ---------- 7. coefficients ---------- */
+  function renderCoefs() {
+    const order = [["l_MWD", "organic"], ["l_MWD", "tillage"], ["l_MAOM", "organic"], ["l_MAOM", "tillage"], ["l_SOC", "l_MAOM"]];
+    const rows = order.map(([r, p]) => coefOf(r, p));
+    $("coeftable").innerHTML = rows.map((c) => {
+      const cls = sigClass(c["P.Value"]);
+      return `<tr>
+        <td>${PLAB[c.Predictor]} → ${RLAB[c.Response]}</td>
+        <td class="num sig ${cls}">${fmt(c["Std.Estimate"], 3)}${star(c["P.Value"])}</td>
+        <td class="num">${fmt(c.Estimate, 3)}</td>
+        <td class="num">${fmt(c["Std.Error"], 3)}</td>
+        <td class="num">${pfmt(c["P.Value"])}</td>
+        <td>${c["P.Value"] < 0.05 ? '<span class="badge ok">显著</span>' : c["P.Value"] < 0.10 ? '<span class="badge warn">边缘</span>' : '<span class="badge muted">不显著</span>'}</td>
+      </tr>`;
+    }).join("");
+
+    // forest plot
+    const svg = $("coefplot");
+    const W = 680, H = 300, m = { l: 196, r: 26, t: 16, b: 38 };
+    const iw = W - m.l - m.r;
+    const items = order.map(([r, p]) => {
+      const c = coefOf(r, p);
+      const ratio = c["Std.Estimate"] / c.Estimate;
+      const lo = (c.Estimate - 1.99 * c["Std.Error"]) * ratio;
+      const hi = (c.Estimate + 1.99 * c["Std.Error"]) * ratio;
+      return { label: `${PLAB[p]} → ${RLAB[r]}`, est: c["Std.Estimate"], lo, hi, p: c["P.Value"] };
+    }).reverse();
+    const xmin = -0.35, xmax = 1.05;
+    const x = (v) => m.l + (v - xmin) / (xmax - xmin) * iw;
+    const step = (H - m.t - m.b) / items.length;
+    const text = css("--text"), muted = css("--muted"), line = css("--line"), panel = css("--panel"),
+      accent = css("--accent"), amber = css("--amber");
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="${panel}"/>`;
+    for (let v = -0.2; v <= 1.0001; v += 0.2) {
+      s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${line}" stroke-width="1"/>`;
+      s += `<text x="${x(v)}" y="${H - m.b + 18}" font-size="11.5" fill="${muted}" text-anchor="middle">${v.toFixed(1)}</text>`;
+    }
+    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${H - m.b}" stroke="${muted}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    items.forEach((it, i) => {
+      const cy = m.t + step * (i + 0.5);
+      const col = it.p < 0.05 ? accent : it.p < 0.10 ? amber : muted;
+      s += `<text x="${m.l - 10}" y="${cy + 4}" font-size="12.5" fill="${text}" text-anchor="end">${it.label}</text>`;
+      s += `<line x1="${x(it.lo)}" x2="${x(it.hi)}" y1="${cy}" y2="${cy}" stroke="${col}" stroke-width="2" opacity=".85"/>`;
+      s += `<line x1="${x(it.lo)}" x2="${x(it.lo)}" y1="${cy - 5}" y2="${cy + 5}" stroke="${col}" stroke-width="2" opacity=".85"/>`;
+      s += `<line x1="${x(it.hi)}" x2="${x(it.hi)}" y1="${cy - 5}" y2="${cy + 5}" stroke="${col}" stroke-width="2" opacity=".85"/>`;
+      s += `<circle cx="${x(it.est)}" cy="${cy}" r="5.5" fill="${col}" stroke="${panel}" stroke-width="1.5"/>`;
+      s += `<text x="${Math.min(x(it.hi) + 8, W - 12)}" y="${cy - 6}" font-size="11.5" fill="${col}" font-weight="600">${fmt(it.est, 3)}${star(it.p)}</text>`;
+    });
+    s += `<text x="${m.l + iw / 2}" y="${H - 6}" font-size="12" fill="${muted}" text-anchor="middle">标准化路径系数（点 ± 1.99 × SE）</text>`;
+    svg.innerHTML = s;
+  }
+
+  /* ---------- 8. d-sep & R2 ---------- */
+  function renderFit() {
+    const claimLab = (c) => c
+      .replace("l_SOC ~ organic + ...", "SOC ⊥ organic | MAOM-C, exp")
+      .replace("l_SOC ~ tillage + ...", "SOC ⊥ tillage | MAOM-C, exp")
+      .replace("l_MAOM ~ l_MWD + ...", "MAOM-C ⊥ MWD | organic, tillage, exp")
+      .replace("l_SOC ~ l_MWD + ...", "SOC ⊥ MWD | MAOM-C, exp");
+    $("dseptable").innerHTML = R.primary.dsep.map((d) => `
+      <tr>
+        <td><code>${claimLab(d.claim)}</code></td>
+        <td class="num">${d.df}</td>
+        <td class="num">${fmt(d.crit, 2)}</td>
+        <td class="num ${d.p < 0.05 ? "sig sig2" : d.p < 0.10 ? "sig sig1" : "sig sig0"}">${fmt(d.p, 3)}</td>
+        <td>${d.p < 0.05 ? '<span class="badge bad">拒绝</span>' : d.p < 0.10 ? '<span class="badge warn">边缘</span>' : '<span class="badge ok">通过</span>'}</td>
+      </tr>`).join("");
+
+    $("r2bars").innerHTML = R.primary.r2.map((r) => {
+      const v = +r["R.squared"];
+      return `<div style="margin:12px 0 4px">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${RLAB[r.Response]}</span><strong>${fmt(v, 2)}</strong></div>
+        <div style="height:10px;border-radius:6px;background:var(--code-bg);overflow:hidden;margin-top:4px">
+          <div style="height:100%;width:${(v * 100).toFixed(0)}%;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--amber)));border-radius:6px"></div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  /* ---------- 9. bootstrap ---------- */
+  function renderBoot() {
+    const draws = R.draws.slice().sort((a, b) => a - b);
+    const n = draws.length;
+    const q = (p) => draws[Math.min(n - 1, Math.max(0, Math.floor(p * (n - 1))))];
+    const ind = R.bootstrap.ind_organic;
+    const nb = 44, lo = q(0.005), hi = q(0.995);
+    const bins = new Array(nb).fill(0);
+    draws.forEach((v) => {
+      const k = Math.min(nb - 1, Math.max(0, Math.floor((v - lo) / (hi - lo) * nb)));
+      bins[k]++;
+    });
+    const maxC = Math.max(...bins);
+    const W = 680, H = 310, m = { l: 44, r: 18, t: 18, b: 42 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const x = (v) => m.l + (v - lo) / (hi - lo) * iw;
+    const text = css("--text"), muted = css("--muted"), line = css("--line"), panel = css("--panel"),
+      accent = css("--accent"), amber = css("--amber");
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="${panel}"/>`;
+    // bars
+    const bw = iw / nb;
+    bins.forEach((c, i) => {
+      const bx = m.l + i * bw, bh = c / maxC * ih;
+      const inside = q(0.025) <= lo + (i + 0.5) / nb * (hi - lo) && lo + (i + 0.5) / nb * (hi - lo) <= q(0.975);
+      s += `<rect x="${bx + 0.6}" y="${m.t + ih - bh}" width="${bw - 1.2}" height="${bh}" fill="${inside ? accent : muted}" opacity="${inside ? .78 : .28}" rx="1.5"/>`;
+    });
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="${muted}" stroke-width="1.2"/>`;
+    // x ticks
+    [-0.2, 0, 0.2, 0.4, 0.6].forEach((v) => {
+      if (v >= lo && v <= hi) {
+        s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t + ih}" y2="${m.t + ih + 5}" stroke="${muted}"/>`;
+        s += `<text x="${x(v)}" y="${m.t + ih + 18}" font-size="11.5" fill="${muted}" text-anchor="middle">${v.toFixed(1)}</text>`;
+      }
+    });
+    // zero & CI
+    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t + ih}" stroke="${muted}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    [ind.lo, ind.hi].forEach((v) => {
+      s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${m.t + ih}" stroke="${amber}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+    });
+    s += `<line x1="${x(ind.est)}" x2="${x(ind.est)}" y1="${m.t}" y2="${m.t + ih}" stroke="${text}" stroke-width="2"/>`;
+    s += `<text x="${x(ind.est) + 6}" y="${m.t + 13}" font-size="12" font-weight="600" fill="${text}" paint-order="stroke" stroke="${panel}" stroke-width="4">点估计 ${fmt(ind.est, 3)}</text>`;
+    s += `<text x="${x(ind.hi) - 4}" y="${m.t + ih - 8}" font-size="11.5" fill="${amber}" text-anchor="end">97.5% = ${fmt(ind.hi, 3)}</text>`;
+    s += `<text x="${x(ind.lo) + 6}" y="${m.t + 28}" font-size="11.5" fill="${amber}">2.5% = ${fmt(ind.lo, 3)}</text>`;
+    s += `<text x="${m.l + iw / 2}" y="${H - 8}" font-size="12" fill="${muted}" text-anchor="middle">间接效应 a × b（organic → MAOM-C → SOC），B = ${n} 次分层 bootstrap</text>`;
+    $("bothist").innerHTML = s;
+
+    $("boottable").innerHTML = [
+      ["a：organic → MAOM-C", R.bootstrap.a_organic],
+      ["b：MAOM-C → SOC", R.bootstrap.b_maom],
+      ["a × b：间接效应", R.bootstrap.ind_organic]
+    ].map(([lab, v]) => `<tr><td>${lab}</td><td class="num"><strong>${fmt(v.est, 3)}</strong></td>
+      <td class="num">[${fmt(v.lo, 3)}, ${fmt(v.hi, 3)}]</td><td class="num">${fmt(v.p, 3)}</td></tr>`).join("");
+  }
+
+  /* ---------- 10. sensitivity & shapiro ---------- */
+  function renderSens() {
+    const rows = R.sensitivity.map((s) => {
+      const isS1 = /S1/.test(s.scenario), isS2 = /S2/.test(s.scenario), isS3 = /S3/.test(s.scenario);
+      let note = "";
+      if (isS1) note = `剔除高碳泥炭点 IT_1；间接效应 bootstrap ${fmt(R.sens_boot.est, 3)} [${fmt(R.sens_boot.lo, 3)}, ${fmt(R.sens_boot.hi, 3)}]`;
+      if (isS2) note = "随机截距 (1|experiment)，仅核对系数（7 组随机效应不稳，negative Chi-squared 警告）";
+      if (isS3) note = "IT_2 残茬还田计为 organic = 1；d-分离失败 1 条：SOC ~ MWD P = 0.041";
+      return `<tr>
+        <td>${s.scenario.replace("S1 ", "S1：").replace("S2 ", "S2：").replace("S3 ", "S3：")}</td>
+        <td class="num">${fmt(s.fisherC, 2)}</td>
+        <td class="num">${fmt(s.p_fisher, 3)}</td>
+        <td class="num">${s.dsep_fail === null || s.dsep_fail === undefined ? "—" : s.dsep_fail}</td>
+        <td class="num">${fmt(s.a_organic, 3)}</td>
+        <td class="num">${fmt(s.b_maom, 3)}</td>
+        <td class="num">${fmt(s.r2_soc, 2)}</td>
+        <td class="small">${note}</td>
+      </tr>`;
+    });
+    // 主模型对照行
+    const p = R.primary, cA = R.bootstrap.a_organic.est, cB = R.bootstrap.b_maom.est;
+    rows.unshift(`<tr style="background:var(--accent-soft)">
+      <td><strong>主模型 C（对照）</strong></td>
+      <td class="num"><strong>${fmt(p.fisherC, 2)}</strong></td>
+      <td class="num"><strong>${fmt(p.p, 3)}</strong></td>
+      <td class="num">0</td>
+      <td class="num"><strong>${fmt(cA, 3)}</strong></td>
+      <td class="num"><strong>${fmt(cB, 3)}</strong></td>
+      <td class="num">${fmt(p.r2.find(r => r.Response === "l_SOC")["R.squared"], 2)}</td>
+      <td class="small">n = 91；a、b 为 bootstrap 均值</td>
+    </tr>`);
+    $("senstable").innerHTML = rows.join("");
+
+    const eqLab = (eq) => /l_MWD/.test(eq) ? "MWD 方程" : /l_MAOM/.test(eq) ? "MAOM-C 方程" : /l_SOC/.test(eq) ? "SOC 方程" : eq;
+    const shapRows = [];
+    shapRows.push(`<tr><td>原始尺度 SOC 方程（对照）</td><td class="num">${fmt(R.shapiro_raw.W, 3)}</td><td class="num">${R.shapiro_raw.p < 1e-3 ? R.shapiro_raw.p.toExponential(2).replace("e-", "×10⁻") : fmt(R.shapiro_raw.p, 3)}</td><td><span class="badge bad">严重偏离</span></td></tr>`);
+    R.shapiro.forEach((s, i) => {
+      const lab = i === 0 ? "log：MWD 方程" : i === 1 ? "log：MAOM-C 方程" : "log：SOC 方程";
+      const pv = s.p < 1e-3 ? s.p.toExponential(2).replace("e-", "×10⁻") : fmt(s.p, 3);
+      const b = s.p > 0.05 ? '<span class="badge ok">通过</span>' : s.p > 0.01 ? '<span class="badge warn">边缘</span>' : '<span class="badge bad">偏离</span>';
+      shapRows.push(`<tr><td>${lab}</td><td class="num">${fmt(s.W, 3)}</td><td class="num">${pv}</td><td>${b}</td></tr>`);
+    });
+    $("shaptable").innerHTML = shapRows.join("");
+    const wRaw = R.shapiro_raw.W, wSoc = R.shapiro.find(s => /SOC/.test(s.eq)).W;
+    $("shapnote").innerHTML = `原始尺度下 SOC 方程严重偏离正态（Shapiro W = ${fmt(wRaw, 3)}，P = 3.95×10⁻¹²；偏度 2.41、峰度 8.34）；
+      取 log 后峰度降到约 3.55、W 升到 ${fmt(wSoc, 3)}，但正态性仍被拒绝（主要剩右偏，偏度 1.15，P = 4.75×10⁻⁸）。
+      因此报告不写「取 log 后已正态」，而用 bootstrap 区间与敏感性分析交叉核对结论。S1（剔除 IT_1）中 MAOM-C 与 SOC 方程的 W 分别为
+      ${fmt(R.sens_boot.shapiro[1][0], 3)} 与 ${fmt(R.sens_boot.shapiro[2][0], 3)}，仍偏离正态。`;
+  }
+
+  /* ---------- render ---------- */
+  function renderAll() {
+    renderCards();
+    renderHypotheses();
+    renderDAG();
+    renderData();
+    renderScatter();
+    renderModels();
+    renderCoefs();
+    renderFit();
+    renderBoot();
+    renderSens();
+  }
+
+  renderAll();
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", renderAll);
+  }
+})();
+</script>
+</body>
+</html>

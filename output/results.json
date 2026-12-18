@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "n_plots": 91,
+    "n_experiments": 7,
+    "n_treatments": 17,
+    "soc_median": 19.85,
+    "soc_range": [9.23, 155.47],
+    "mwd_median": 843,
+    "maom_median": 14.61,
+    "r_version": "4.6.2",
+    "psem_version": "2.3.2",
+    "data_doi": "10.5281/zenodo.7126484",
+    "paper_doi": "10.5194/soil-8-621-2022"
+  },
+  "models": [
+    {
+      "id": "mA",
+      "label": "Model A - aggregate pathway",
+      "eqs": 3,
+      "fisherC": 21.3,
+      "df": 8,
+      "p_fisher": 0.006,
+      "dsep_fail": 1,
+      "r2_soc": 0.49,
+      "aic": 556.4,
+      "pass": false
+    },
+    {
+      "id": "mB",
+      "label": "Model B - mineral pathway",
+      "eqs": 2,
+      "fisherC": 3.85,
+      "df": 4,
+      "p_fisher": 0.427,
+      "dsep_fail": 0,
+      "r2_soc": 0.71,
+      "aic": 341.9,
+      "pass": true
+    },
+    {
+      "id": "mC",
+      "label": "Model C - dual pathway (primary)",
+      "eqs": 3,
+      "fisherC": 13.47,
+      "df": 8,
+      "p_fisher": 0.097,
+      "dsep_fail": 0,
+      "r2_soc": 0.71,
+      "aic": 511.6,
+      "pass": true
+    },
+    {
+      "id": "mD",
+      "label": "Model D - full model",
+      "eqs": 4,
+      "fisherC": 17.79,
+      "df": 12,
+      "p_fisher": 0.122,
+      "dsep_fail": 0,
+      "r2_soc": 0.74,
+      "aic": 678.4,
+      "pass": true
+    }
+  ],
+  "primary": {
+    "id": "mC",
+    "fisherC": 13.47,
+    "df": 8,
+    "p": 0.097,
+    "aic": 511.6,
+    "coefs": [
+      {
+        "Response": "l_MWD",
+        "Predictor": "organic",
+        "Estimate": 0.3768,
+        "Std.Error": 0.1138,
+        "DF": 82,
+        "Crit.Value": 3.3104,
+        "P.Value": 0.0014,
+        "Std.Estimate": 0.2771
+      },
+      {
+        "Response": "l_MWD",
+        "Predictor": "tillage",
+        "Estimate": 0.4994,
+        "Std.Error": 0.1422,
+        "DF": 82,
+        "Crit.Value": 3.5134,
+        "P.Value": 0.0007,
+        "Std.Estimate": 0.3005
+      },
+      {
+        "Response": "l_MAOM",
+        "Predictor": "organic",
+        "Estimate": 0.2756,
+        "Std.Error": 0.121,
+        "DF": 82,
+        "Crit.Value": 2.2777,
+        "P.Value": 0.0253,
+        "Std.Estimate": 0.2027
+      },
+      {
+        "Response": "l_MAOM",
+        "Predictor": "tillage",
+        "Estimate": 0.2677,
+        "Std.Error": 0.1511,
+        "DF": 82,
+        "Crit.Value": 1.7711,
+        "P.Value": 0.0803,
+        "Std.Estimate": 0.161
+      },
+      {
+        "Response": "l_SOC",
+        "Predictor": "l_MAOM",
+        "Estimate": 0.8509,
+        "Std.Error": 0.0948,
+        "DF": 83,
+        "Crit.Value": 8.9759,
+        "P.Value": 0,
+        "Std.Estimate": 0.8509
+      }
+    ],
+    "dsep": [
+      {
+        "claim": "l_SOC ~ organic + ...",
+        "type": "coef",
+        "df": 82,
+        "crit": 1.3936,
+        "p": 0.1672
+      },
+      {
+        "claim": "l_SOC ~ tillage + ...",
+        "type": "coef",
+        "df": 82,
+        "crit": -0.1588,
+        "p": 0.8742
+      },
+      {
+        "claim": "l_MAOM ~ l_MWD + ...",
+        "type": "coef",
+        "df": 81,
+        "crit": -1.4359,
+        "p": 0.1549
+      },
+      {
+        "claim": "l_SOC ~ l_MWD + ...",
+        "type": "coef",
+        "df": 80,
+        "crit": -1.9683,
+        "p": 0.0525
+      }
+    ],
+    "r2": [
+      {
+        "Response": "l_MWD",
+        "R.squared": 0.69
+      },
+      {
+        "Response": "l_MAOM",
+        "R.squared": 0.65
+      },
+      {
+        "Response": "l_SOC",
+        "R.squared": 0.71
+      }
+    ]
+  },
+  "bootstrap": {
+    "a_organic": {
+      "est": 0.277,
+      "lo": 0.0109,
+      "hi": 0.5427,
+      "p": 0.043
+    },
+    "a_tillage": {
+      "est": 0.2708,
+      "lo": 0.1987,
+      "hi": 0.3474,
+      "p": 0
+    },
+    "b_maom": {
+      "est": 0.8564,
+      "lo": 0.6322,
+      "hi": 1.0967,
+      "p": 0
+    },
+    "ind_organic": {
+      "est": 0.2377,
+      "lo": 0.0087,
+      "hi": 0.4985,
+      "p": 0.043
+    }
+  },
+  "sensitivity": [
+    {
+      "scenario": "S1 exclude IT_1 (n=73)",
+      "fisherC": 9.74,
+      "p_fisher": 0.283,
+      "dsep_fail": 0,
+      "a_organic": 0.138,
+      "b_maom": 0.783,
+      "r2_soc": 0.51
+    },
+    {
+      "scenario": "S2 random intercept (1|experiment)",
+      "a_organic": 0.276,
+      "b_maom": 0.829
+    },
+    {
+      "scenario": "S3 residue incorp. as organic=1",
+      "fisherC": 15.13,
+      "p_fisher": 0.057,
+      "dsep_fail": 1,
+      "a_organic": 0.3,
+      "b_maom": 0.851,
+      "r2_soc": 0.71
+    }
+  ],
+  "sens_boot": {
+    "est": 0.1133,
+    "lo": 0.0075,
+    "hi": 0.243,
+    "p": 0.033,
+    "shapiro": [
+      [0.988, 0.705],
+      [0.92, 0.0002],
+      [0.82, 5.42e-08]
+    ]
+  },
+  "sens_s3": {
+    "fisherC": 15.13,
+    "df": 8,
+    "p": 0.057,
+    "dsep_fail": 1,
+    "r2_soc": 0.71,
+    "coefs": [
+      {
+        "Response": "l_MWD",
+        "Predictor": "organic3",
+        "Estimate": 0.3758,
+        "Std.Error": 0.1039,
+        "P.Value": 0.0005,
+        "Std.Estimate": 0.2753
+      },
+      {
+        "Response": "l_MWD",
+        "Predictor": "tillage",
+        "Estimate": 0.4994,
+        "Std.Error": 0.1406,
+        "P.Value": 0.0006,
+        "Std.Estimate": 0.3005
+      },
+      {
+        "Response": "l_MAOM",
+        "Predictor": "organic3",
+        "Estimate": 0.3004,
+        "Std.Error": 0.1103,
+        "P.Value": 0.0079,
+        "Std.Estimate": 0.22
+      },
+      {
+        "Response": "l_MAOM",
+        "Predictor": "tillage",
+        "Estimate": 0.2677,
+        "Std.Error": 0.1492,
+        "P.Value": 0.0766,
+        "Std.Estimate": 0.161
+      },
+      {
+        "Response": "l_SOC",
+        "Predictor": "l_MAOM",
+        "Estimate": 0.8509,
+        "Std.Error": 0.0948,
+        "P.Value": 0,
+        "Std.Estimate": 0.8509
+      }
+    ]
+  },
+  "shapiro_raw": {
+    "eq": "totalC ~ gC_sc + exp",
+    "W": 0.709,
+    "p": 3.95e-12
+  },
+  "exp_means": [
+    {
+      "experiment": "BE_1",
+      "MWD": 898.7875,
+      "MAOM_C": 9.0803,
+      "SOC": 14.4668,
+      "n": 16
+    },
+    {
+      "experiment": "CZ_1",
+      "MWD": 1130.4908,
+      "MAOM_C": 11.968,
+      "SOC": 21.155,
+      "n": 12
+    },
+    {
+      "experiment": "HU_1",
+      "MWD": 606.8033,
+      "MAOM_C": 16.1935,
+      "SOC": 18.2929,
+      "n": 9
+    },
+    {
+      "experiment": "HU_2",
+      "MWD": 814.1458,
+      "MAOM_C": 14.7444,
+      "SOC": 17.6636,
+      "n": 12
+    },
+    {
+      "experiment": "IT_1",
+      "MWD": 876.6206,
+      "MAOM_C": 31.58,
+      "SOC": 64.0421,
+      "n": 18
+    },
+    {
+      "experiment": "IT_2",
+      "MWD": 664.7361,
+      "MAOM_C": 15.2392,
+      "SOC": 40.1316,
+      "n": 18
+    },
+    {
+      "experiment": "UK_1",
+      "MWD": 2753.8483,
+      "MAOM_C": 20.9552,
+      "SOC": 36.4889,
+      "n": 6
+    }
+  ],
+  "shapiro": [
+    {
+      "eq": "l_MWD ~ organic + tillage + exp",
+      "W": 0.988,
+      "p": 0.58
+    },
+    {
+      "eq": "l_MAOM ~ organic + tillage + exp",
+      "W": 0.966,
+      "p": 0.0179
+    },
+    {
+      "eq": "l_SOC ~ l_MAOM + exp",
+      "W": 0.853,
+      "p": 4.75e-08
+    }
+  ]
+}

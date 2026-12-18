@@ -1,0 +1,4 @@
+"scenario","fisherC","p_fisher","dsep_fail","a_organic","b_maom","r2_soc"
+"S1 exclude IT_1 (n=73)",9.74,0.283,0,0.138,0.783,0.51
+"S2 random intercept (1|experiment)",NA,NA,NA,0.276,0.829,NA
+"S3 residue incorp. as organic=1",15.13,0.057,1,0.3,0.851,0.71

@@ -1,0 +1,6 @@
+interface:
+  display_name: "生态学分段结构方程模型"
+  short_description: "用piecewiseSEM规范完成生态机制路径分析"
+  default_prompt: "使用 $piecewise-sem-ecology 帮我设计、拟合并解释一个生态学piecewise SEM。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,4 @@
+"eq","W","p"
+"l_MWD ~ organic + tillage + exp",0.988,0.58
+"l_MAOM ~ organic + tillage + exp",0.966,0.0179
+"l_SOC ~ l_MAOM + exp",0.853,4.75e-08

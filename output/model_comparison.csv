@@ -1,0 +1,5 @@
+"id","label","eqs","fisherC","df","p_fisher","dsep_fail","r2_soc","aic","pass"
+"mA","Model A - aggregate pathway",3,21.3,8,0.006,1,0.49,556.4,FALSE
+"mB","Model B - mineral pathway",2,3.85,4,0.427,0,0.71,341.9,TRUE
+"mC","Model C - dual pathway (primary)",3,13.47,8,0.097,0,0.71,511.6,TRUE
+"mD","Model D - full model",4,17.79,12,0.122,0,0.74,678.4,TRUE

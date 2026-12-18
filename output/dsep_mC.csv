@@ -1,0 +1,5 @@
+"Independ.Claim","Test.Type","DF","Crit.Value","P.Value"
+"l_SOC ~ organic + ...","coef",82,1.3936,0.1672
+"l_SOC ~ tillage + ...","coef",82,-0.1588,0.8742
+"l_MAOM ~ l_MWD + ...","coef",81,-1.4359,0.1549
+"l_SOC ~ l_MWD + ...","coef",80,-1.9683,0.0525
